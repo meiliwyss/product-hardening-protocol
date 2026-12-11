@@ -14,8 +14,10 @@ private project skill.
 
 - **`product-hardening-protocol/`** — the rules: evidence standards, risk tiers (T0–T4), what every
   instruction to the coding terminal must contain, mockups before specs, build-time checks, spec
-  review by a second model, security audits, personal data (GDPR), operations, and a release
-  checklist.
+  review by a second model, and a release checklist.
+- **`product-hardening-layers/`** — the event-driven sections: security audits and fix versions,
+  personal data (GDPR), obligations from the first external install, code literacy, design
+  governance, operations and structured data.
 - **`ruling-integrity-checks/`** — the checks that run around every decision: conflicting rulings,
   phantom defects, wrong premises, verbatim records.
 
@@ -31,7 +33,7 @@ The setup it assumes:
 - **A project skill** named `<product>-hardening` holds the values for one product: sites, seat
   table with model IDs, standing rulings, incident log. This repo does not include one.
 
-Install both folders as Claude skills, then write your own project skill.
+Install all three folders as Claude skills, then write your own project skill.
 
 ## Status
 
