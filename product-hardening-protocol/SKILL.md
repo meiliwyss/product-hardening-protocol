@@ -72,6 +72,11 @@ goes up a tier.** Legs a tier excludes are still named in the paste as "out: T1"
 | **T3** | Changes the database schema, migrates stored values, or changes how existing stored data is read | T2 plus: the four systems-design questions, backup first, upgrade-path leg, migration rehearsal with mid-way kill, rollback executed on fixtures |
 | **T4** | A Layer 3 trigger fired (§8) | T3 plus the full security audit |
 
+**The four systems-design questions (T3 and up)** go to the owner before the plan review, and the
+answers are recorded as pre-rulings for the version: (1) what happens if it fails halfway; (2) what is
+deliberately not built before live; (3) who does what on ship day; (4) how it is undone on live and
+what data that loses.
+
 **CSS lane.** A version whose diff is stylesheet-only
 — no PHP, JS, markup, setting, attribute or stored data — runs T1 even when it changes layout. The
 rulings come from the paste (and a surface mockup where a ruling needed one), not an architect; no
@@ -422,7 +427,7 @@ runs it. An item that rests on §8–§12 is walked with
    prominent); real-record count read back as zero; browser suite run; behaviour **and** fit as
    separate lines, marking suite vs eye; **(T2)** structured-data check if rendered output changed.
    Idea row → Built.
-5. **Gate — governs the live install (T1):** no open Critical/High; no failing CI leg (a pending leg
+5. **Gate — governs the live install (T1):** no open Critical, High or Medium (Lows go to the next version, §7); no failing CI leg (a pending leg
    only under the CI-gap rule, with the live site's platform version measured); **(T3)**
    migration and rollback rehearsed; test site and browser suite passed; the owner has read the
    plain-language summary. All stated in the report. The planning session checks no blocking chore is open
