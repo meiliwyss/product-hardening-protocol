@@ -33,7 +33,8 @@ The setup it assumes:
 - **A project skill** named `<product>-hardening` holds the values for one product: sites, seat
   table with model IDs, standing rulings, incident log. This repo does not include one.
 
-Install all three folders as Claude skills, then write your own project skill.
+Install the three skill folders, then copy `project-template/` and fill it in for your product.
+`examples/lotus-booking-hardening/` shows a filled-in one for a fictional yoga studio.
 
 ## Status
 
