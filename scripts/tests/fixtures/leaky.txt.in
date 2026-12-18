@@ -1,0 +1,4 @@
+Fake secrets for the scan test. None of these is real.
+The test replaces the @@...@@ placeholders before scanning, so this template itself passes the scan.
+aws_access_key_id = AKIA@@AWS_TAIL@@
+db_password = "@@PASSWORD@@"

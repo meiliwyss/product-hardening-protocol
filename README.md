@@ -62,17 +62,18 @@ git config core.hooksPath .githooks
 ```
 
 Run it by hand on the staged changes before a commit with `scripts/scan-secrets.sh --staged`, or on a
-range with `scripts/scan-secrets.sh <base> <head>`. Example run on a commit with a fake key:
+range with `scripts/scan-secrets.sh <base> <head>`. Example run on a commit that adds AWS's published
+example key to `config.ini`:
 
 ```text
 $ scripts/scan-secrets.sh - HEAD
-leaky.txt:2: secret-aws-key: AKIAIOSF...(20 chars)  [commit 35772eb]
-leaky.txt:3: secret-password: db_password = h***  [commit 35772eb]
-scan-secrets: BLOCKED - 2 hit(s) in 1 commit(s). Fix them, or push with 'git push --no-verify' if you are sure.
+config.ini:1: secret-aws-key: AKIAIOSF...(20 chars)  [commit 9c35460]
+scan-secrets: BLOCKED - 1 hit(s) in 1 commit(s). Fix them, or push with 'git push --no-verify' if you are sure.
 ```
 
-`sh scripts/tests/run.sh` checks that it blocks `scripts/tests/fixtures/leaky.txt` and passes
-`clean.txt`. Needs only git, grep, sed and awk (BSD or GNU).
+`sh scripts/tests/run.sh` checks that it blocks a file built from `scripts/tests/fixtures/leaky.txt.in`
+(a fake key and password, filled in at run time) and passes `clean.txt`. No file in this repo holds a
+fake secret itself, so the repo passes its own scan. Needs only git, grep, sed and awk (BSD or GNU).
 
 ## Status
 

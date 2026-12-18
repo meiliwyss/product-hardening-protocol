@@ -1,0 +1,6 @@
+# <path><TAB><exact string>: exempts that string from the phone checks only, in that file only.
+# Secrets and e-mail addresses can never be exempted. See scripts/scan-secrets.sh.
+examples/lotus-booking-hardening/SKILL.md	+1 555 0100
+.scan-allowlist	+1 555 0100
+examples/lotus-booking-hardening/SKILL.md	+1 555 0199
+.scan-allowlist	+1 555 0199
