@@ -1,0 +1,4 @@
+A clean file. The scan must pass it.
+The config reads the key from an environment variable, never from this file.
+password = changeme
+Version 1.2.3, released in 2026.

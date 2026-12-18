@@ -36,6 +36,44 @@ The setup it assumes:
 Install the three skill folders, then copy `project-template/` and fill it in for your product.
 `examples/lotus-booking-hardening/` shows a filled-in one for a fictional yoga studio.
 
+## Scripts
+
+**`scripts/scan-secrets.sh`** is the mechanical gate behind the protocol's "no secrets, no personal
+data in a push" rule. It scans the lines each commit adds, and the names of the files it adds, for:
+
+- **secrets:** private keys; AWS, GitHub, Slack, Stripe, Anthropic and OpenAI tokens; literal
+  password assignments; newly tracked `.env` files, database dumps, HAR files and cookie files
+- **e-mail addresses** on any domain except `example.com`
+- **diallable phone numbers**, international and national format
+
+Exit 0 is clean, 1 is at least one hit (printed as `file:line: category: match`, with tokens masked),
+2 means it could not run. Phone-number false positives can be exempted, per file and exact string,
+in a `.scan-allowlist` file; secrets and e-mail addresses cannot. It does not catch personal names,
+so human review stays.
+
+Install it as a pre-push hook, from your repo root:
+
+```bash
+mkdir -p scripts .githooks
+cp <this repo>/scripts/scan-secrets.sh scripts/
+cp <this repo>/scripts/pre-push .githooks/pre-push
+chmod +x scripts/scan-secrets.sh .githooks/pre-push
+git config core.hooksPath .githooks
+```
+
+Run it by hand on the staged changes before a commit with `scripts/scan-secrets.sh --staged`, or on a
+range with `scripts/scan-secrets.sh <base> <head>`. Example run on a commit with a fake key:
+
+```text
+$ scripts/scan-secrets.sh - HEAD
+leaky.txt:2: secret-aws-key: AKIAIOSF...(20 chars)  [commit 35772eb]
+leaky.txt:3: secret-password: db_password = h***  [commit 35772eb]
+scan-secrets: BLOCKED - 2 hit(s) in 1 commit(s). Fix them, or push with 'git push --no-verify' if you are sure.
+```
+
+`sh scripts/tests/run.sh` checks that it blocks `scripts/tests/fixtures/leaky.txt` and passes
+`clean.txt`. Needs only git, grep, sed and awk (BSD or GNU).
+
 ## Status
 
 A working document, not a finished standard. It is longer than its own 400-line target, and

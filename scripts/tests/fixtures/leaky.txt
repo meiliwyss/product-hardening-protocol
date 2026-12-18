@@ -1,0 +1,3 @@
+Fake secrets for the scan test. None of these is real.
+aws_access_key_id = AKIAIOSFODNN7EXAMPLE
+db_password = "hunter2hunter2"
