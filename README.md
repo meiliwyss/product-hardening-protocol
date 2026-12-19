@@ -82,4 +82,4 @@ several practices are marked *unverified* where they are not yet built.
 
 ## License
 
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): use and adapt it freely, with credit to Meili Wyss.
+The protocol and documentation are licensed under [CC BY 4.0](LICENSE): use and adapt them freely, with credit to Meili Wyss. The scripts in `scripts/` are licensed under the [MIT License](LICENSE-CODE).
