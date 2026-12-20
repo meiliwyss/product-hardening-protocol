@@ -34,7 +34,7 @@ run_case() { # <name> <fixture> <expected exit> [expected output pattern...]
 		target=${fixture%.in}
 		sed -e "s/@@AWS_TAIL@@/$aws_tail/" -e "s/@@PASSWORD@@/$fake_pw/" "$here/fixtures/$fixture" > "$target"
 		git add "$target"
-		GIT_COMMITTER_EMAIL="$t_committer" git commit -qm "add $target"
+		GIT_AUTHOR_EMAIL="$t_author" GIT_COMMITTER_EMAIL="$t_committer" git commit -qm "add $target"
 		sh "$scan" - HEAD > out.txt 2>&1
 		echo $? > code.txt
 	)
