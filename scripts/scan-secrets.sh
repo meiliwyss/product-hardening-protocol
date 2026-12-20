@@ -10,6 +10,13 @@
 #   - diallable phone numbers, international (+ or 00 prefix) and national (leading 0)
 # in the ADDED lines of each commit and in the NAMES of the files it adds. Removed lines are never scanned.
 #
+# It also reads the AUTHOR and COMMITTER e-mail address of every commit in the range, merge commits included,
+# because those are published with a push too. An address is reported as "identity-email" unless it is a
+# GitHub noreply address (anything @users.noreply.github.com), has the local part noreply or no-reply (the
+# committer GitHub and coding agents use), or is on example.com. A value without an @ is not an address and
+# passes. With --staged the check reads the identity the next commit would get. Fix a hit by setting a noreply
+# address (git config user.email ...) and re-authoring: git commit --amend --reset-author --no-edit.
+#
 # Allowlist: an optional .scan-allowlist at the repo root, read from the committed tree of <head> (so an
 # uncommitted edit changes nothing), holds one entry per line: <path><TAB><exact string>. Blank lines and lines
 # starting with # are ignored; a line without a TAB, or with an empty path or string, is a configuration error
@@ -29,8 +36,8 @@
 # There is no environment bypass; the escape hatch is `git push --no-verify`.
 # Dependencies: git, grep, sed, awk (BSD or GNU). POSIX sh.
 #
-# Limits: it does not catch personal names, secrets split over lines, secrets in commit messages, or token
-# formats it has no pattern for. Human review remains.
+# Limits: it does not catch personal names (in files or as the commit author's name), secrets split over
+# lines, secrets in commit messages, or token formats it has no pattern for. Human review remains.
 
 set -u
 LC_ALL=C
@@ -282,12 +289,36 @@ for c in $commits; do
 	scan_commit "$c"
 done
 
+# ---- commit identities: the author and committer address of every commit in the range (see the header).
+# Merge commits are included here: they add no lines of their own, but they carry an identity.
+git log --format='%h%x09%ae%x09%ce' "$range" > "$TMP/idents" || { echo "scan-secrets: cannot read commit identities for $range" >&2; exit 2; }
+awk -F'\t' '
+	function personal(e,   at, l, d) {
+		e = tolower(e)
+		at = index(e, "@")
+		if (at < 2 || at == length(e)) return 0
+		l = substr(e, 1, at - 1)
+		d = substr(e, at + 1)
+		if (d ~ /(^|\.)users\.noreply\.github\.com$/) return 0
+		if (d ~ /(^|\.)example\.com$/) return 0
+		if (l == "noreply" || l == "no-reply") return 0
+		return 1
+	}
+	{
+		if (personal($2)) print "(commit author): identity-email: " $2 "  [commit " $1 "]"
+		if (personal($3)) print "(commit committer): identity-email: " $3 "  [commit " $1 "]"
+	}
+' "$TMP/idents" > "$TMP/ident-hits"
+nident=$(wc -l < "$TMP/ident-hits" | tr -d ' ')
+cat "$TMP/ident-hits" >> "$HITS"
+
 if [ -s "$HITS" ]; then
 	cat "$HITS"
 	nh=$(wc -l < "$HITS" | tr -d ' ')
+	[ "$nident" -gt 0 ] && echo "scan-secrets: identity-email means a commit would publish that address. Set a noreply address with 'git config user.email', then re-author the commit(s), for one commit: git commit --amend --reset-author --no-edit" >&2
 	echo "scan-secrets: BLOCKED - $nh hit(s) in $ncommits commit(s). Fix them, or push with 'git push --no-verify' if you are sure." >&2
 	exit 1
 fi
 
-echo "scan-secrets: OK - $ncommits commit(s), $total_lines added line(s) scanned, no secrets, real e-mail addresses or diallable phone numbers"
+echo "scan-secrets: OK - $ncommits commit(s), $total_lines added line(s) scanned, no secrets, real e-mail addresses, diallable phone numbers or personal commit e-mail addresses"
 exit 0

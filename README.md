@@ -46,10 +46,16 @@ data in a push" rule. It scans the lines each commit adds, and the names of the 
 - **e-mail addresses** on any domain except `example.com`
 - **diallable phone numbers**, international and national format
 
+It also reads the **author and committer e-mail address** of every commit in the push, because a
+commit publishes that address even when no file contains it. Anything other than a GitHub noreply
+address (on `users.noreply.github.com`), a `noreply@` address or an `example.com` address is reported
+as `identity-email`. To fix a hit, set a noreply address with `git config user.email`, then re-author
+the commit with `git commit --amend --reset-author --no-edit`.
+
 Exit 0 is clean, 1 is at least one hit (printed as `file:line: category: match`, with tokens masked),
 2 means it could not run. Phone-number false positives can be exempted, per file and exact string,
-in a `.scan-allowlist` file; secrets and e-mail addresses cannot. It does not catch personal names,
-so human review stays.
+in a `.scan-allowlist` file; secrets, e-mail addresses and commit addresses cannot. It does not catch
+personal names, so human review stays.
 
 Install it as a pre-push hook, from your repo root:
 
@@ -72,8 +78,9 @@ scan-secrets: BLOCKED - 1 hit(s) in 1 commit(s). Fix them, or push with 'git pus
 ```
 
 `sh scripts/tests/run.sh` checks that it blocks a file built from `scripts/tests/fixtures/leaky.txt.in`
-(a fake key and password, filled in at run time) and passes `clean.txt`. No file in this repo holds a
-fake secret itself, so the repo passes its own scan. Needs only git, grep, sed and awk (BSD or GNU).
+(a fake key and password, filled in at run time) and passes `clean.txt`, and that it blocks a commit
+made under a personal e-mail address and passes one made under a noreply address. No file in this repo
+holds a fake secret itself, so the repo passes its own scan. Needs only git, grep, sed and awk (BSD or GNU).
 
 ## Status
 
